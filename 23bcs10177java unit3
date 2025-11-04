@@ -1,0 +1,93 @@
+package com.example.demo;
+
+import org.springframework.context.annotation.*;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.orm.jpa.*;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+
+import javax.sql.DataSource;
+import jakarta.persistence.EntityManagerFactory;
+
+@Configuration
+@ComponentScan("com.example.demo")
+@EnableTransactionManagement
+public class AppConfig {
+
+    @Bean
+    public DataSource dataSource() {
+        DriverManagerDataSource ds = new DriverManagerDataSource();
+        ds.setDriverClassName("com.mysql.cj.jdbc.Driver");
+        ds.setUrl("jdbc:mysql://localhost:3306/springhibernatedb");
+        ds.setUsername("root");
+        ds.setPassword("yourpassword"); // change this
+        return ds;
+    }
+
+    @Bean
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource ds) {
+        LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
+        emf.setDataSource(ds);
+        emf.setPackagesToScan("com.example.demo");
+        emf.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+        return emf;
+    }
+
+    @Bean
+    public PlatformTransactionManager transactionManager(EntityManagerFactory emf) {
+        return new JpaTransactionManager(emf);
+    }
+
+    // For Part A: Spring DI Beans
+    @Bean
+    public Course course() {
+        return new Course("Spring & Hibernate");
+    }
+
+    @Bean
+    public Student student() {
+        return new Student(course());
+    }
+}
+package com.example.demo;
+
+public class Course {
+    private String name;
+
+    public Course(String name) {
+        this.name = name;
+    }
+
+    public void showCourse() {
+        System.out.println("Course enrolled: " + name);
+    }
+}
+package com.example.demo;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "accounts")
+public class Account {
+    @Id
+    private int id;
+
+    private String owner;
+    private double balance;
+
+    public Account() {}
+    public Account(int id, String owner, double balance) {
+        this.id = id;
+        this.owner = owner;
+        this.balance = balance;
+    }
+
+    public int getId() { return id; }
+    public String getOwner() { return owner; }
+    public double getBalance() { return balance; }
+
+    public void setBalance(double balance) {
+        this.balance = balance;
+    }
+}
